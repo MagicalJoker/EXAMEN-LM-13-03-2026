@@ -1,0 +1,59 @@
+Un cliente AutoRutas S.L necesita que le montemos un panel de control en el navegador para gestionar los coches de alquiler. 
+Necesitan una pantalla donde puedan registrar un vehículo nuevo introduciendo su matrícula, el modelo, el precio que cobran por día y la fecha exacta en la que el coche pasó su última ITV
+Para este fin, un equipo nos ha diseñado un archivo js con un método para comprobar que las matrículas son válidas. Está diseñada para devolver true o false en función de si es correcta o incorrecta
+Archivo JS: 
+JS (revisar matrícula, si es válida):  UTILS_FLOTA.JS
+
+/**
+ * Librería de validaciones corporativas para AutoRutas S.L.
+ * Versión: 2.4.0
+ * * INSTRUCCIONES:
+ * Usa la función: validarMatriculaEmpresa(string) -> devuelve boolean
+ */
+
+function validarMatriculaEmpresa(matricula) {
+    console.log("Conectando con servidor de Tráfico para validar matricula...");
+
+    // 1. Limpieza básica
+    if (!matricula || typeof matricula !== 'string') return false;
+    let m = matricula.trim().toUpperCase();
+    
+    // Eliminamos guiones o espacios si el usuario los puso (ej: 1234-BBB)
+    m = m.replace(/[\s-]/g, '');
+
+    // 2. Formato estricto: 4 números + 3 letras
+    const formatoValido = /^[0-9]{4}[B-Z]{3}$/;
+
+    if (!formatoValido.test(m)) {
+        console.warn("Error de formato: La matrícula debe ser 0000XXX");
+        return false;
+    }
+
+     // 3. Regla de Negocio (Normativa DGT): No se admiten vocales en las letras
+    // para evitar palabras malsonantes (ej: PIS, CULO, etc.)
+    const letras = m.substring(4);
+    if (/[AEIOU]/.test(letras)) {
+        console.warn("Validación fallida: Las matrículas modernas no pueden contener vocales.");
+        return false;
+    }
+
+    // 4. Regla Corporativa Extra: No admitimos la letra Q ni Ñ (por compatibilidad internacional)
+    if (letras.includes('Q') || letras.includes('Ñ')) {
+        console.warn("Validación fallida: Caracteres no soportados por el sistema internacional.");
+        return false;
+    }
+
+    console.log(`%c Matrícula ${m} verificada correctamente.`, 'color: green; font-weight: bold;');
+    return true;
+}
+
+
+Una vez registrado, el coche debe aparecer en una tabla. Para ellos es vital tener un recuadro bien visible que les calcule el "Ingreso Máximo Diario", que es básicamente sumar lo que cuestan al día todos los coches que estén viendo en ese momento en pantalla.
+Como es lógico, dos coches no pueden compartir matrícula, por este motivo es importante tener un control de duplicacos que informe al usuario de su error. 
+
+Nos han pedido unos botones de acceso rápido encima de la tabla para filtrar la vista: quieren poder ver "toda la flota", aislar solo los "Coches Premium" (los que cuestan más de 50€ al día) y, lo más importante, un botón de "Alerta ITV" que muestre únicamente los coches inmovilizados porque hace 12 meses o más que pasaron su última revisión.
+Para facilitarles el trabajo diario, cada fila de la tabla debe tener 2 acciones: una para dar de baja el coche (eliminarlo del sistema) y otra para "renovar ITV", que al pulsarla automáticamente actualiza la fecha de ITV de ese coche a la fecha de hoy. 
+
+
+
+  
